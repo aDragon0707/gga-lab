@@ -1,0 +1,30 @@
+{
+  "split": "dev",
+  "n": 384,
+  "sources": {
+    "ROUND4.md": "dbd394bb67ed25747482863ef8c64e8408b98bf8ba932ce021798060936c8a61",
+    "arena.py": "fde8a40eef0225651d21b22e43133736c8c967a59b9db5b94e788aeeca7ee4a0",
+    "controller.py": "067a53ae238034ea6f7ffe24a525e784c8e63f087f7d1ef036179e3348834521",
+    "tracking.py": "fb6b3047b37cb67eea4cba8ace4d0c1cac567b8226b460e8b220970ce106b921",
+    "adaptive.py": "9fb5eb5e7cf369077b9b86adf411af26138ec566f838e160442c6bc916fe43c2",
+    "challenge.py": "1856727a38add3c95410b4ba05ba02ff7ff8f50b5a66dda39c8beabf4e6781c9",
+    "bench.py": "378eb0f907723e689eac2c132628486e1563d07e2e7f423dd461eced728830ef",
+    "trial3.py": "ab716089d0bcf0a8689f57d750e042f53c92f9a07541cf1686307eaebbff0cad",
+    "wall_tracking.py": "2d29934e8d38b9c025355af498e53016824b8266fad6c781b0e0006f785fad7f",
+    "trial4.py": "6a320edc519ca5a21b0ac36dbaad48c723b4a72a3353877148655fad87388179"
+  },
+  "dev_manifest": null,
+  "results": {
+    "episodes.csv": "58461af8ffb106d63f4a59f1824fc56b6b88a6fcd59e2e163a8380a1f6a7fbe7",
+    "timing.csv": "747866df5c693f706f663efa80d12dc8cb2ed9d7a53ee64460e602b34e481c0f",
+    "summary.md": "1b314954a2877b78de1f0d9b53e10090b82699152c6d930de0d1bdd23738cbda"
+  },
+  "workers": 5,
+  "python": "3.13.2",
+  "numpy": "2.2.3",
+  "pillow": "11.2.1",
+  "arguments": [
+    "dev",
+    "local/007-dev"
+  ]
+}

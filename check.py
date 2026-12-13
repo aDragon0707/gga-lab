@@ -16,6 +16,7 @@ def run(*args):
 
 def smoke():
     from challenge import Trial, run_one
+    from trial4 import run_one as run_round4
 
     with (ROOT / "runs/006-holdout/episodes.csv").open(encoding="utf-8", newline="") as f:
         reference = {(r["scene"], int(r["seed"])): r for r in csv.DictReader(f)
@@ -29,6 +30,16 @@ def smoke():
         print(f"E08 {scene} {seed}: {result['hits']}/6, recovered={result['recovered']} (matches archive)",
               flush=True)
 
+    with (ROOT / "runs/008-holdout/episodes.csv").open(encoding="utf-8", newline="") as f:
+        examples = {int(r["seed"]): r for r in csv.DictReader(f)
+                    if r["version"] == "E10" and r["scene"] == "combined"}
+    for seed in (5057, 5086):
+        result, _ = run_round4(Trial("combined", seed, "E10"))
+        if {k: str(v) for k, v in result.items()} != examples[seed]:
+            raise ValueError(f"E10 combined {seed} differs from archive")
+        print(f"E10 combined {seed}: {result['hits']}/6, recovered={result['recovered']} (matches archive)",
+              flush=True)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -40,8 +51,12 @@ def main():
     run("runs/004-dev/source/trial3.py", "verify", "runs/004-dev", *extra)
     run("trial3.py", "verify", "runs/005-dev", *extra)
     run("trial3.py", "verify", "runs/006-holdout", "--freeze", "runs/005-dev", *extra)
+    if args.full:
+        run("trial4.py", "verify", "runs/007-dev", "--full")
+    # Verifying the holdout also checks the frozen development archive.
+    run("trial4.py", "verify", "runs/008-holdout", "--freeze", "runs/007-dev", *extra)
     smoke()
-    print("PASS: tests, 6 archives, E08 smoke" + (", full replay" if args.full else ""))
+    print("PASS: tests, 8 archives, E08/E10 smoke" + (", full replay" if args.full else ""))
 
 
 if __name__ == "__main__":

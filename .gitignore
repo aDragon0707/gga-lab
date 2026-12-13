@@ -15,6 +15,7 @@ Thumbs.db
 
 # Local experiments and downloaded datasets
 /local/
+/local-review*.html
 /work/
 /data/
 /input/
@@ -28,6 +29,8 @@ Thumbs.db
 !/runs/004-dev/
 !/runs/005-dev/
 !/runs/006-holdout/
+!/runs/007-dev/
+!/runs/008-holdout/
 *.zip
 *.parquet
 *.safetensors
