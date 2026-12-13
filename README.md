@@ -6,9 +6,9 @@ GGA Lab is an offline, CPU-only lab for learning unfamiliar controls from JPEG f
 
 研究灵感来自 [Kaggle Generalist Gaming Agent](https://www.kaggle.com/competitions/generalist-gaming-agent)。仓库使用自建二维追踪任务，未接入官方游戏或提交接口。无需 Kaggle 账号、模型权重、API 密钥或 GPU。安装依赖后可离线运行。
 
-[Agent 上手指南](AGENTS.md) · [第四轮结果](ROUND4_RESULTS.md) · [逐局证据](runs/008-holdout/episodes.csv) · [历史台账](EXPERIMENTS.md)
+[Agent 上手指南](AGENTS.md) · [第五轮结果](ROUND5_RESULTS.md) · [逐局证据](runs/010-holdout/episodes.csv) · [历史台账](EXPERIMENTS.md)
 
-**当前本地基线为 E10。** 在 128 对综合场景中，玩家贴墙时尝试再次定位，让命中率从 53.12% 提高到 63.15%。29 局提高、96 局持平、3 局退步。其他五个场景逐局命中数不变。六场景等权平均从 79.30% 提高到 80.97%。[查看采用标准和反例](ROUND4_RESULTS.md)。
+**当前本地基线为 E12（由 Gemini 4 Neon 优化）。** 视觉沿用 E10 的 `WallTracker`，控制层引入快速惯性校正试按（含正位移防伪护栏）、按需第 4 键与即时退出、单向走廊多步向内脱困及 2 步换键检测+冲突方向复用。在全新 128 对综合场景留出盲测中，命中率从 **63.54%** 提高到 **80.08%**（`+16.54 pp`，95% 区间 `[+13.15, +20.05]`，82 胜 / 35 平 / 11 负），换键恢复 **124/128 → 128/128**（耗时 `4.13 s → 1.70 s`），六场景总命中率从 **82.25%** 提高到 **88.67%**（净增 `+296`）。[查看优化方法、消融与反例](ROUND5_RESULTS.md)。
 
 ## 先看一局
 
@@ -41,32 +41,34 @@ py -3.13 -m venv .venv
 
 已配好环境时直接运行 `python -B check.py`。Windows 未激活虚拟环境时，把后续命令的 `python` 换成 `.\.venv\Scripts\python.exe`。
 
-快速检查会跑单元测试、检查八批归档，并核对以下四局。
+快速检查会跑单元测试、检查十批归档，并核对以下六局。
 
 ```text
 E08 switch 3008: 6/6, recovered=1 (matches archive)
 E08 combined 3011: 0/6, recovered=0 (matches archive)
 E10 combined 5057: 5/6, recovered=1 (matches archive)
 E10 combined 5086: 3/6, recovered=1 (matches archive)
-PASS: tests, 8 archives, E08/E10 smoke
+E12 combined 9102: 6/6, recovered=1 (matches archive)
+E12 combined 9004: 4/6, recovered=1 (matches archive)
+PASS: tests, 10 archives, E08/E10/E12 smoke
 ```
 
-第二局是故意保留的失败案例。用 `python -B check.py --full` 可逐行复跑全部 6,216 条记录，包括同一开发集的两个版本。全量复跑会使用多个 CPU 进程，机器计时单独归档。
+第二局是故意保留的失败案例。用 `python -B check.py --full` 可逐行复跑全部 8,136 条记录，包括同一开发集的两个版本。全量复跑会使用多个 CPU 进程，机器计时单独归档。
 
 ## 单独跑自己的案例
 
 ```python
 from challenge import Trial
-from trial4 import run_one
+from trial5 import run_one
 
-for version in ("E08", "E10"):
-    result, timing = run_one(Trial(scene="combined", seed=5057, version=version))
-    print(version, result["hits"], result["lost_s"], timing["step_mean_ms"])
+for version in ("E10", "E12"):
+    result, timing = run_one(Trial(scene="combined", seed=9102, version=version))
+    print(version, result["hits"], result["calibration_s"], result["recovery_s"], timing["step_mean_ms"])
 ```
 
 每局 30 秒，每 5 秒出现一个目标。控制器只接收 JPEG 和当前帧序号。环境以 20 FPS 运行，在 200 ms 的决策间隔上模拟输入延迟。真实位置、键位表和命中数只供评测端使用。计时文件中的实际计算耗时与模拟延迟分开统计。
 
-直接接入帧循环时，每局创建 `agent = wall_tracking.E10()`，重复调用 `agent.step(jpeg, tick)`。评测 E10 请使用 `trial4.run_one`。历史的 `challenge.run_one` 只用于第三轮，无法识别 E10。
+直接接入帧循环时，每局创建 `agent = fast_calibration.E12()`，重复调用 `agent.step(jpeg, tick)`。评测 E12 请使用 `trial5.run_one`。历史的 `challenge.run_one` 与 `trial4.run_one` 分别用于第三、四轮，无法识别 E12。
 
 ## 第三轮历史对照
 
@@ -90,6 +92,7 @@ E09 平均多命中 3 个目标，但在预先指定的综合场景与 E08 打�
 |---|---|
 |理解输入延迟与环境计分|[arena.py](arena.py) · [challenge.py](challenge.py)|
 |查看策略和视觉实现|[controller.py](controller.py) · [adaptive.py](adaptive.py) · [tracking.py](tracking.py)|
+|复核第五轮快速校准与留出盲测|[fast_calibration.py](fast_calibration.py) · [trial5.py](trial5.py) · [test_round5.py](test_round5.py) · [第五轮台账](ROUND5_RESULTS.md)|
 |复核贴墙重试与回放|[wall_tracking.py](wall_tracking.py) · [trial4.py](trial4.py) · [review4.py](review4.py) · [第四轮台账](ROUND4_RESULTS.md)|
 |复核实验设计与结果|[ROUND3.md](ROUND3.md) · [trial3.py](trial3.py) · [ROUND3_RESULTS.md](ROUND3_RESULTS.md)|
 |定位失败或重建回放|[diagnose3.py](diagnose3.py) · [review3.py](review3.py)|
