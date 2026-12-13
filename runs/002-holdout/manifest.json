@@ -1,0 +1,17 @@
+{
+  "split": "holdout",
+  "python": "3.13.2",
+  "pillow": "11.2.1",
+  "numpy": "2.2.3",
+  "command": "python -B bench.py holdout runs/002-holdout",
+  "sha256": {
+    "arena.py": "fde8a40eef0225651d21b22e43133736c8c967a59b9db5b94e788aeeca7ee4a0",
+    "controller.py": "067a53ae238034ea6f7ffe24a525e784c8e63f087f7d1ef036179e3348834521",
+    "bench.py": "378eb0f907723e689eac2c132628486e1563d07e2e7f423dd461eced728830ef",
+    "PLAN.md": "d617c36db7958167dc89abcef8f9f26a917417068e272076bff3d21e0bca9aa6"
+  },
+  "results": {
+    "episodes.csv": "4011bafcd79f361202bf8c6f08be910626aa9292ae97363fca975bc7ffb0ef4e",
+    "summary.md": "a8b15dee3cec94cc443e150c4e871b2f638bcdf771d6072ca691ec1e9622f87d"
+  }
+}

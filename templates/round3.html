@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GGA Lab · 陌生环境对照回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#152d33;font:15px/1.62 "Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(100% - 36px,940px);margin:18px auto 35px}header,.row,.bar,nav,.legend,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header,.row,footer{justify-content:space-between}
+.brand,code,time,strong{font:600 14px/1.5 Consolas,monospace;font-variant-numeric:tabular-nums}.brand{letter-spacing:1px;color:#00685f}
+h1{margin:.25em 0 .55em;font-size:clamp(23px,4vw,34px);line-height:1.3}p{margin:0}header,footer,#meta,.sub{color:#54676e;font-size:13px}
+button,select{color:#23444b;font:inherit;cursor:pointer;padding:7px 12px;border:1px solid #ccd8d8;background:white;border-radius:7px}
+button:hover{border-color:#00766d}button[aria-pressed=true],#play{background:#00695e;color:white;border-color:#00695e}
+nav{gap:8px}nav button{font-size:14px}#meta{margin:16px 0 8px}.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+section{min-width:0;background:#101b2a;color:#f6fbff;border-radius:12px;padding:12px 16px}section .row{font-size:16px;gap:5px}
+code{color:#66eddb;margin-right:8px}strong{font-size:21px;color:#ffdb6a}
+img{display:block;width:100%;image-rendering:pixelated}section .sub{color:#bfd0dc;display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;border-top:1px solid #3c485a;padding-top:8px}
+.bar{margin:14px 0;gap:10px}.bar>*{font-size:14px}.bar input{min-width:72px;flex:1;accent-color:#00695e;cursor:pointer}
+#play{min-width:76px}time{min-width:106px;text-align:center}.legend{font-size:13px}.legend b{display:inline-block;vertical-align:middle;width:10px;height:10px;background:#21e3ef;outline:1px solid #25868a;margin-right:6px}.legend b.g{background:#ffda36;outline-color:#cb9d05;border-radius:50%}
+#note{border-left:3px solid #007d72;margin:14px 0;padding-left:12px}footer{padding-top:14px;border-top:1px solid #cdd9d6;gap:4px}
+@media(max-width:640px){main{width:calc(100% - 20px);margin-top:12px}.panes{gap:6px}section{padding:8px}section .row{font-size:13px}section .sub{font-size:11px}strong{font-size:16px}nav{display:grid;grid-template-columns:1fr 1fr;gap:5px}button,select{padding:6px 5px}.bar{gap:5px}#play{min-width:53px}.bar input{order:5;flex-basis:100%}code{font-size:12px;margin-right:3px}.legend{gap:8px}}
+#events{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:13px}
+#events button{font-size:13px;padding:4px 9px;color:#075b52}
+.state{color:#96bac5;font-size:13px;margin-top:5px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.legend b{background:#b7c8cd;outline:0} .legend b.g{background:#b7c8cd}
+#meta{font-variant-numeric:tabular-nums}#meta b{color:#075b52}
+@media(min-width:800px){nav{display:grid;grid-template-columns:repeat(6,1fr)}}
+@media(max-width:640px){.state{font-size:11px}#events button{font-size:12px}#note{font-size:14px}}
+</style>
+<main>
+<header><div class="brand">GGA LAB &nbsp; / &nbsp; 03</div>留出组 · 本地模拟回放</header>
+<h1>规则变了，多久能重新学会？</h1>
+<nav aria-label="选择对照局"></nav>
+<div id="meta"></div>
+<div class="panes"><section></section><section></section></div>
+<div class="bar">
+<button id="play">播放</button><button id="prev" aria-label="退后 200 毫秒">−0.2s</button>
+<input id="slider" type="range" min="0" max="600" step="1" value="0" aria-label="回放时间">
+<button id="next" aria-label="前进 200 毫秒">+0.2s</button>
+<time></time><select id="rate" aria-label="播放速度"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+</div>
+<div id="events"></div>
+<div class="legend" style="margin-top:12px"><span><b></b>方形玩家</span><span><b class="g"></b>圆形目标</span><span>每 5 秒刷新一个目标，每局最多命中 6 次。</span></div>
+<p id="note"></p>
+<footer>每侧显示最近一次决策时收到的 JPEG。两侧按模拟时间同步，动作箭头表示按键，实际方向可能不同。<br>已识别键数包含推断结果，方向仍可能错误。前五项选右侧在对应场景中相对增益最大的一局，最后一项选损失最大的一局。命中率不代表 Kaggle 得分。</footer>
+</main>
+<script>
+const clips=/*DATA*/;
+const $=s=>document.querySelector(s), panels=[...document.querySelectorAll('section')];
+const arrows={ArrowRight:'→',ArrowDown:'↓',ArrowLeft:'←',ArrowUp:'↑',skip:'保持',wait:'停止','':'无'};
+const reasons={stall:"停滞重试",conflict:"冲突校准",rollback:"回退"};
+const phases={escape:'绕行',probe:'试按',observe:'校验',track:'追踪',idle:'等待',lost:'失去定位'};
+const slider=$('#slider'),play=$('#play');
+let index=0,tick=0,running=false,last=0,raf;
+for(const panel of panels)panel.innerHTML='<div class="row"><span><code></code><span class="name"></span></span><strong></strong></div><img alt="决策观测画面"><div class="sub"><span class="active"></span><span class="planned"></span></div><div class="state"><span class="known"></span><span class="event"></span></div>';
+function paint(t){
+ tick=Math.min(600,Math.max(t,0));slider.value=Math.floor(tick);
+ $('time').textContent=(Math.floor(tick)/20).toFixed(2)+' / 30 s';
+ clips[index].tracks.forEach((track,i)=>{
+  const panel=panels[i], f=track.frames.findLast(x=>x[0]<=tick), img=panel.querySelector('img');
+  panel.querySelector('.known').textContent='已识别 '+f[7]+' / 4 键';
+  const event=track.events.findLast(e=>e[0]<=tick);
+  panel.querySelector('.event').textContent=event?(event[0]/20).toFixed(1)+'s '+reasons[event[1]]:'未重新校准';
+  const label=index+'-'+i+'-'+f[0];
+  if(img.dataset.frame!==label){img.src='data:image/jpeg;base64,'+f[1];img.dataset.frame=label}
+  panel.querySelector('strong').textContent=(tick===600?track.hits:f[6])+' / 6';
+  panel.querySelector('.active').textContent=tick===600?'本局结束':phases[f[2]]+' · 当前按键 '+arrows[f[3]];
+  panel.querySelector('.planned').textContent=tick===600?'最终命中数':(f[0]+f[5]>=600?'本局结束前不再更新':((f[0]+f[5])/20).toFixed(1)+'s 生效 '+arrows[f[4]]);
+ });
+}
+function pause(){running=false;cancelAnimationFrame(raf);play.textContent=tick===600?'重播':'播放'}
+function move(t){paint(t);pause()}
+function choose(i){
+ index=i; const clip=clips[i];
+ $('nav').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ const [left,right]=clip.tracks;
+ $('#meta').innerHTML='<b>'+clip.scene+' · Seed '+clip.seed+'</b>　全局命中数　'+left.id+' '+left.hits+' / 6　'+right.id+' '+right.hits+' / 6';
+ const events=$('#events');events.replaceChildren();
+ const markers=clip.swap?[[300,'键位改变']]:[];
+ clip.tracks.forEach((tr,j)=>tr.events.forEach(([when,why])=>markers.push([when,(j?'右':'左')+' · '+reasons[why]])));
+ if(!markers.length)markers.push([0,'开局试按'],[100,'第二个目标']);
+ events.textContent='跳至事件';
+ markers.sort((a,b)=>a[0]-b[0]).forEach(([when,why])=>{
+ const b=document.createElement('button');b.textContent=(when/20).toFixed(1)+'s '+why;
+ b.onclick=()=>move(when);events.append(b)});
+
+ $('#note').textContent=clip.note;
+ panels.forEach((p,j)=>{p.querySelector('code').textContent=clip.tracks[j].id;p.querySelector('.name').textContent=clip.tracks[j].name});
+ move(0);
+}
+function advance(now){
+ if(!running)return;
+ paint(tick+(now-last)*.02*Number($('#rate').value));last=now;
+ if(tick>=600)pause();else raf=requestAnimationFrame(advance);
+}
+clips.forEach((c,i)=>{let b=document.createElement('button');b.textContent=c.title;b.onclick=()=>choose(i);$('nav').append(b)});
+slider.oninput=()=>move(Number(slider.value));
+$('#prev').onclick=()=>move(Math.floor(tick)-4);$('#next').onclick=()=>move(Math.floor(tick)+4);
+play.onclick=()=>{if(running){pause();return} if(tick>=600)paint(0);running=true;last=performance.now();play.textContent='暂停';raf=requestAnimationFrame(advance)};
+choose(0);
+</script>
+</html>

@@ -1,0 +1,18 @@
+{
+  "split": "stress",
+  "python": "3.13.2",
+  "pillow": "11.2.1",
+  "numpy": "2.2.3",
+  "command": "python -B stress.py runs/003-stress",
+  "sha256": {
+    "stress.py": "b53511188251323ccad928d24429a8b5358c53d83c9e9fdb0270e7b29d62e341",
+    "controller.py": "067a53ae238034ea6f7ffe24a525e784c8e63f087f7d1ef036179e3348834521",
+    "arena.py": "fde8a40eef0225651d21b22e43133736c8c967a59b9db5b94e788aeeca7ee4a0",
+    "bench.py": "378eb0f907723e689eac2c132628486e1563d07e2e7f423dd461eced728830ef",
+    "STRESS.md": "ec8333a6f14013b1cd9c8f65d7e16bc13b6019b1e95d43974c5c4faf38e2d3a9"
+  },
+  "results": {
+    "episodes.csv": "10735bf84125924b548827ebd0590aa29e17ce19689bba58ea624a178f14bec8",
+    "summary.md": "0f7e2b8e898b1e85c650ea0c9db350010a498c6821be6bf57dd5977a8fb98e62"
+  }
+}

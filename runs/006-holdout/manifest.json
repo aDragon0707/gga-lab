@@ -1,0 +1,30 @@
+{
+  "split": "holdout",
+  "n": 1440,
+  "sources": {
+    "ROUND3.md": "aa04871ab5d6a2eadf91073d0b4cd3d208579c2df98b71c20d832ae9823a924e",
+    "arena.py": "fde8a40eef0225651d21b22e43133736c8c967a59b9db5b94e788aeeca7ee4a0",
+    "bench.py": "378eb0f907723e689eac2c132628486e1563d07e2e7f423dd461eced728830ef",
+    "controller.py": "067a53ae238034ea6f7ffe24a525e784c8e63f087f7d1ef036179e3348834521",
+    "tracking.py": "fb6b3047b37cb67eea4cba8ace4d0c1cac567b8226b460e8b220970ce106b921",
+    "adaptive.py": "9fb5eb5e7cf369077b9b86adf411af26138ec566f838e160442c6bc916fe43c2",
+    "challenge.py": "1856727a38add3c95410b4ba05ba02ff7ff8f50b5a66dda39c8beabf4e6781c9",
+    "trial3.py": "ab716089d0bcf0a8689f57d750e042f53c92f9a07541cf1686307eaebbff0cad"
+  },
+  "dev_manifest": "4d77d9e78eac0ae0929eca488a729bc65b9d9d8089a92f2d0a241041ab875190",
+  "results": {
+    "episodes.csv": "4e3bf4aa8928ee6b4f0549589a0f2bfab86462ef3a25025dae99ab3fbf51737d",
+    "timing.csv": "7717073c5b2df522081ed320f4a896220be7da2043b8a6c229aeaa69774f29f5",
+    "summary.md": "b1dd76ae59ddacbffd4a1f35327f93357a9a6dbaefa858d5fbf4519984fb91c3"
+  },
+  "python": "3.13.2",
+  "numpy": "2.2.3",
+  "pillow": "11.2.1",
+  "workers": 5,
+  "arguments": [
+    "holdout",
+    "runs/006-holdout",
+    "--freeze",
+    "runs/005-dev"
+  ]
+}

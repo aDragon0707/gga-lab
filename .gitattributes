@@ -1,0 +1,8 @@
+# Frozen source hashes were computed with LF. Preserve raw archive bytes.
+* text=auto eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.csv -text whitespace=cr-at-eol
+runs/** -text whitespace=cr-at-eol
+compare.html -text whitespace=cr-at-eol
+round3.html -text whitespace=cr-at-eol

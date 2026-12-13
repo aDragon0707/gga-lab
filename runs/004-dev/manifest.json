@@ -1,0 +1,28 @@
+{
+  "split": "dev",
+  "n": 720,
+  "sources": {
+    "ROUND3.md": "aa04871ab5d6a2eadf91073d0b4cd3d208579c2df98b71c20d832ae9823a924e",
+    "arena.py": "fde8a40eef0225651d21b22e43133736c8c967a59b9db5b94e788aeeca7ee4a0",
+    "bench.py": "378eb0f907723e689eac2c132628486e1563d07e2e7f423dd461eced728830ef",
+    "controller.py": "067a53ae238034ea6f7ffe24a525e784c8e63f087f7d1ef036179e3348834521",
+    "tracking.py": "3afca8917f4718eb94e87e9e6981ab065c5dc06eb83881ee1b9cfe77daea57e2",
+    "adaptive.py": "9fb5eb5e7cf369077b9b86adf411af26138ec566f838e160442c6bc916fe43c2",
+    "challenge.py": "1856727a38add3c95410b4ba05ba02ff7ff8f50b5a66dda39c8beabf4e6781c9",
+    "trial3.py": "ab716089d0bcf0a8689f57d750e042f53c92f9a07541cf1686307eaebbff0cad"
+  },
+  "dev_manifest": null,
+  "results": {
+    "episodes.csv": "08507cfa58e6eb1d479a00141ca6a796dd3e9d10f1678e0e562829ac7d981f8c",
+    "timing.csv": "be0b31b9f00447773a1d1e994d8e71232196ff25247cabc527466afad099fa57",
+    "summary.md": "15f29dbf272d6b0e30766a2f7cacdfea22155c86be432afa8f82fbb2131b3587"
+  },
+  "python": "3.13.2",
+  "numpy": "2.2.3",
+  "pillow": "11.2.1",
+  "workers": 5,
+  "arguments": [
+    "dev",
+    "runs/004-dev"
+  ]
+}
