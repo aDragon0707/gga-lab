@@ -99,3 +99,7 @@ E09 平均多命中 3 个目标，但在预先指定的综合场景与 E08 打�
 |让编程 Agent 接手|[AGENTS.md](AGENTS.md)|
 
 历史归档按文件字节校验。遇到 `source mismatch` 或 `file mismatch` 时，先检查本地改动、文件完整性和换行符。保留原始清单，在新的 `local/` 子目录生成实验输出。
+
+## 竞赛接入
+
+[竞赛准备与本地 A/B 验收](COMPETITION_READINESS.md)：官方练习链路与仓库内的合成结果分开跟踪；本地评测不等价于 Kaggle 排行榜。
